@@ -1,0 +1,98 @@
+﻿############################
+## Build results
+############################
+bin/
+obj/
+out/
+
+############################
+## Visual Studio files
+############################
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+############################
+## Rider / VS Code
+############################
+.idea/
+.vscode/
+
+############################
+## Logs
+############################
+*.log
+logs/
+
+############################
+## OS generated files
+############################
+.DS_Store
+Thumbs.db
+
+############################
+## ASP.NET Core
+############################
+appsettings.Development.json
+appsettings.json
+appsettings.*.local.json
+
+############################
+## Entity Framework
+############################
+Migrations/*Designer.cs
+Migrations/*Snapshot.cs
+
+############################
+## Publish output
+############################
+publish/
+*.pubxml
+*.publishproj
+
+############################
+## Node (nếu có dùng frontend build)
+############################
+node_modules/
+dist/
+build/
+
+############################
+## Temporary files
+############################
+*.tmp
+*.temp
+
+############################
+## Resharper
+############################
+_ReSharper*/
+*.DotSettings.user
+
+############################
+## Test results
+############################
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+############################
+## NuGet
+############################
+*.nupkg
+.nuget/packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+############################
+## Others
+############################
+*.cache
+*.pdb
+*.mdb
+*.opendb
+*.VC.db

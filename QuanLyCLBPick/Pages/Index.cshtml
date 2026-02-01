@@ -1,0 +1,176 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h2 class="mb-4">
+    <i class="bi bi-speedometer2"></i> Dashboard Tổng Quan CLB Pickleball
+</h2>
+
+<div class="row g-4">
+
+    <!-- MEMBERS -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">
+                    <i class="bi bi-people"></i> Tổng hội viên
+                </h6>
+                <h2 class="fw-bold">48</h2>
+                <div class="small text-muted">
+                    <i class="bi bi-star-fill text-warning"></i> PRO: 6 |
+                    <i class="bi bi-person-badge text-success"></i> Newbie: 10
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TREASURY -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">
+                    <i class="bi bi-cash-stack"></i> Quỹ hiện tại
+                </h6>
+                <h2 class="fw-bold text-success">2,350,000đ</h2>
+                <div class="small text-muted">
+                    <i class="bi bi-graph-up-arrow"></i> Thu tháng này: 1,200,000đ
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHALLENGES -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">
+                    <i class="bi bi-lightning-charge"></i> Kèo đang mở
+                </h6>
+                <h2 class="fw-bold text-danger">5</h2>
+                <div class="small text-muted">
+                    <i class="bi bi-controller"></i> Mini-game: 2 |
+                    <i class="bi bi-people-fill"></i> Kèo đôi: 3
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MATCHES -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">
+                    <i class="bi bi-trophy"></i> Trận đã đấu tuần này
+                </h6>
+                <h2 class="fw-bold">14</h2>
+                <div class="small text-muted">
+                    <i class="bi bi-bar-chart-line"></i> Ranked: 9 |
+                    <i class="bi bi-emoji-smile"></i> Giao hữu: 5
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr class="my-4" />
+
+<div class="row g-4">
+
+    <!-- MINI GAME POT -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5>
+                    <i class="bi bi-fire text-danger"></i> Mini-game nổi bật
+                </h5>
+                <p class="mb-1"><strong>Thử thách Smash 7 điểm</strong></p>
+                <div>
+                    <i class="bi bi-people"></i> Người tham gia: <strong>12</strong>
+                </div>
+                <div>
+                    <i class="bi bi-cash-coin text-success"></i> Quỹ thưởng hiện tại:
+                    <strong class="text-success">240,000đ</strong>
+                </div>
+                <div class="text-muted small">
+                    <i class="bi bi-emoji-laughing"></i> Đủ làm nồi lẩu rồi!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP RANK -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5>
+                    <i class="bi bi-award"></i> Top cao thủ tuần này
+                </h5>
+                <ol class="mb-0">
+                    <li>
+                        Nguyễn Văn A
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-star-fill"></i> Rank 6.2 PRO
+                        </span>
+                    </li>
+                    <li>
+                        Trần Minh B
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-star-fill"></i> Rank 5.8 PRO
+                        </span>
+                    </li>
+                    <li>
+                        Lê Hoàng C
+                        <span class="badge bg-primary">
+                            <i class="bi bi-graph-up"></i> Rank 4.9
+                        </span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr class="my-4" />
+
+<div class="row g-4">
+
+    <!-- TREASURY WARNING EXAMPLE -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger h-100">
+            <div class="card-body">
+                <h5 class="text-danger">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Ví dụ cảnh báo quỹ âm
+                </h5>
+                <p class="mb-1">
+                    Quỹ hiện tại:
+                    <strong class="text-danger">-350,000đ</strong>
+                </p>
+                <div class="alert alert-danger p-2 mt-2 mb-0">
+                    <i class="bi bi-exclamation-octagon-fill"></i>
+                    CẢNH BÁO: QUỸ ĐANG ÂM! Cần bổ sung nguồn tiền ngay.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEWS -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5>
+                    <i class="bi bi-newspaper"></i> Tin tức mới
+                </h5>
+                <ul class="mb-0">
+                    <li><i class="bi bi-trophy-fill text-warning"></i> Chúc mừng Nguyễn Văn A lên Rank PRO</li>
+                    <li><i class="bi bi-calendar-event"></i> Chủ nhật tuần này đánh giải nội bộ</li>
+                    <li><i class="bi bi-cash"></i> Nhắc đóng quỹ tháng 2 trước ngày 10</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>

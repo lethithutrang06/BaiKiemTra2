@@ -1,0 +1,390 @@
+﻿@page "/members"
+@model IndexModel
+@{
+    ViewData["Title"] = "Membership";
+}
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+             function calculateAge(dobString) {
+                var dob = new Date(dobString);
+                var today = new Date();
+
+                var age = today.getFullYear() - dob.getFullYear();
+                var monthDiff = today.getMonth() - dob.getMonth();
+
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+
+                return age;
+            }
+
+            $("#DOB").on("change blur", function () {
+                var dobVal = $(this).val();
+                var $warning = $("#ageWarning");
+
+                if (!dobVal) {
+                    $warning.hide();
+                    return;
+                }
+
+                var age = calculateAge(dobVal);
+
+                if (age < 10 || age > 80) {
+                    $warning
+                        .text("Cẩn thận chấn thương nhé!")
+                        .show();
+                } else {
+                    $warning.hide();
+                }
+            });
+
+            var modal = new bootstrap.Modal(document.getElementById('memberModal'));
+
+            $('#btnAdd').click(function () {
+                $('#modalTitle').text('Thêm thành viên');
+                $('#memberForm').attr('action', '?handler=Create');
+                $('#MemberId').val('');
+                $('#FullName').val('');
+                $('#PhoneNumber').val('');
+                $('#DOB').val('');
+                $('#RankLevel').val('1.0');
+                $('#Status').val('Active');
+
+                let today = new Date().toISOString().split('T')[0];
+                $('#JoinDate').val(today);
+
+                modal.show();
+            });
+
+            $('.btn-edit').click(function () {
+                $('#modalTitle').text('Sửa thành viên');
+                $('#memberForm').attr('action', '?handler=Edit');
+
+                $('#MemberId').val($(this).data('id'));
+                $('#FullName').val($(this).data('name'));
+                $('#PhoneNumber').val($(this).data('phone'));
+                $('#RankLevel').val($(this).data('rank'));
+                $('#Status').val($(this).data('status'));
+                $('#DOB').val($(this).data('dob'));
+                $('#JoinDate').val($(this).data('joindate'));
+
+                modal.show();
+            });
+
+            var detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+
+            $(document).on('click', '.btn-detail', function () {
+                var id = $(this).data('id');
+
+                $.get('?handler=Detail&id=' + id, function (res) {
+                    $('#dFullName').text(res.fullName);
+                    $('#dDOB').text(res.dob);
+                    $('#dPhone').text(res.phoneNumber ?? '');
+                    $('#dJoinDate').text(res.joinDate);
+                    $('#dRank').text(res.rankLevel);
+                    $('#dStatus').text(res.status);
+                    $('#dCreatedBy').text(res.createBy ?? '');
+
+                    detailModal.show();
+                });
+            });
+
+        });
+    </script>
+}
+
+<h2>Danh sách thành viên</h2>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+
+        <div class="col-md-3">
+            <label class="form-label">Họ tên</label>
+            <input type="text" class="form-control"
+                   name="Search.FullName"
+                   value="@Model.Search.FullName" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Ngày sinh từ</label>
+            <input type="date" class="form-control"
+                   name="Search.DOBFrom"
+                   value="@(Model.Search.DOBFrom?.ToString("yyyy-MM-dd"))" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Đến ngày</label>
+            <input type="date" class="form-control"
+                   name="Search.DOBTo"
+                   value="@(Model.Search.DOBTo?.ToString("yyyy-MM-dd"))" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">SĐT</label>
+            <input type="text" class="form-control"
+                   name="Search.PhoneNumber"
+                   value="@Model.Search.PhoneNumber" />
+        </div>
+
+        <div class="col-md-1">
+            <label class="form-label">Rank ≥</label>
+            <input type="number" step="0.1" class="form-control"
+                   name="Search.RankLevel"
+                   value="@Model.Search.RankLevel" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Trạng thái</label>
+            <select class="form-select" name="Search.Status">
+                <option value="">-- Tất cả --</option>
+                @foreach (var st in Model.ListStatus)
+                {
+                    <option value="@st" selected="@(Model.Search.Status == st)">
+                        @st
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 text-end mt-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> Tìm kiếm
+            </button>
+            <a href="/members" class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+    </div>
+</form>
+<button id="btnAdd" class="btn btn-primary">+ Thêm thành viên</button>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Họ tên</th>
+            <th>Ngày sinh</th>
+            <th>SĐT</th>
+            <th>Ngày tham gia</th>
+            <th>Rank</th>
+            <th>Trạng thái</th>
+            <th>#</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model.Members.Data)
+        {
+            <tr>
+                <td>@(Model.Members.Data.IndexOf(m) + 1)</td>
+                <td>@m.FullName</td>
+                <td>@m.DOB.ToString("dd/MM/yyyy")</td>
+                <td>@m.PhoneNumber</td>
+                <td>@m.JoinDate?.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @m.RankLevel
+
+                    @if (m.RankLevel > 5.0)
+                    {
+                        <span class="badge bg-warning text-dark ms-1">PRO</span>
+                    }
+                    else if (m.RankLevel < 2.0)
+                    {
+                        <span class="badge bg-success ms-1">Newbie</span>
+                    }
+                </td>
+                <td>
+                    @if (m.Status == "Active")
+                    {
+                        <span class="badge bg-success text-dark ms-1"> @m.Status</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger ms-1"> @m.Status</span>
+                    }
+                </td>
+                <td class="text-nowrap">
+
+                    <button type="button"
+                            class="btn btn-sm btn-info btn-detail"
+                            data-id="@m.Id"
+                            title="Xem chi tiết">
+                        <i class="bi bi-eye"></i>
+                    </button>
+
+
+                    <button type="button"
+                            class="btn btn-sm btn-warning btn-edit"
+                            title="Chỉnh sửa"
+                            data-id="@m.Id"
+                            data-name="@m.FullName"
+                            data-phone="@m.PhoneNumber"
+                            data-rank="@m.RankLevel"
+                            data-status="@m.Status"
+                            data-dob="@m.DOB.ToString("yyyy-MM-dd")"
+                            data-joindate="@(m.JoinDate.HasValue? m.JoinDate.Value.ToString("yyyy-MM-dd") : "")">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
+
+                    <form method="post"
+                          asp-page-handler="Delete"
+                          asp-route-id="@m.Id"
+                          style="display:inline;"
+                          onsubmit="return confirm('Bạn có chắc muốn xóa thành viên này?');">
+                        <button type="submit"
+                                class="btn btn-sm btn-danger"
+                                title="Xóa">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Pagination + Page Size -->
+<div class="d-flex justify-content-between align-items-center mt-3">
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination mb-0">
+            <!-- Previous -->
+            <li class="page-item @(Model.Search.PageNumber == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-route-pageNumber="@(Model.Search.PageNumber - 1)"
+                   asp-route-pageSize="@Model.Search.PageSize">«</a>
+            </li>
+
+            @foreach (var p in Model.PagesToShow)
+            {
+                if (p == null)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+                else
+                {
+                    <li class="page-item @(p == Model.Search.PageNumber ? "active" : "")">
+                        <a class="page-link"
+                           asp-route-pageNumber="@p"
+                           asp-route-pageSize="@Model.Search.PageSize">@p</a>
+                    </li>
+                }
+            }
+
+            <!-- Next -->
+            <li class="page-item @(Model.Search.PageNumber == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link"
+                   asp-route-pageNumber="@(Model.Search.PageNumber + 1)"
+                   asp-route-pageSize="@Model.Search.PageSize">»</a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Size Dropdown -->
+    <form method="get" class="d-flex align-items-center gap-2">
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="10" selected="@(Model.Search.PageSize == 10)">10</option>
+            <option value="20" selected="@(Model.Search.PageSize == 20)">20</option>
+            <option value="50" selected="@(Model.Search.PageSize == 50)">50</option>
+            <option value="100" selected="@(Model.Search.PageSize == 100)">100</option>
+        </select>
+        <input type="hidden" name="pageNumber" value="@Model.Search.PageNumber" />
+    </form>
+
+</div>
+
+
+<!-- Popup model add/edit member -->
+<div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" id="memberForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Thêm thành viên</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="MemberId" name="Member.Id" />
+
+                    <div class="mb-3">
+                        <label>Họ tên</label>
+                        <input type="text" class="form-control" id="FullName" name="Member.FullName" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Ngày sinh</label>
+                        <input type="date" class="form-control" id="DOB" name="Member.DOB" required />
+                        <small id="ageWarning" class="text-danger" style="display:none;"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>SĐT</label>
+                        <input type="text" class="form-control" id="PhoneNumber" name="Member.PhoneNumber" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Ngày tham gia</label>
+                        <input type="date" class="form-control" id="JoinDate" name="Member.JoinDate" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Rank</label>
+                        <input type="number" step="0.1" class="form-control" id="RankLevel" name="Member.RankLevel" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Trạng thái</label>
+                        <select class="form-control" id="Status" name="Member.Status">
+                            @foreach (var st in Model.ListStatus)
+                            {
+                                <option value="@st">@st</option>
+                            }
+                        </select>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Popup model detail member -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết thành viên</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <table class="table table-sm">
+                    <tr><th>Họ tên</th><td id="dFullName"></td></tr>
+                    <tr><th>Ngày sinh</th><td id="dDOB"></td></tr>
+                    <tr><th>SĐT</th><td id="dPhone"></td></tr>
+                    <tr><th>Ngày tham gia</th><td id="dJoinDate"></td></tr>
+                    <tr><th>Rank</th><td id="dRank"></td></tr>
+                    <tr><th>Trạng thái</th><td id="dStatus"></td></tr>
+                    <tr><th>Người tạo</th><td id="dCreatedBy"></td></tr>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
